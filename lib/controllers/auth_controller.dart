@@ -10,7 +10,7 @@ class AuthController extends GetxController {
   var isPasswordHidden = true.obs;
 
   // --- HARDCODE PASSWORD DENGAN 3 DIGIT TERAKHIR NIM KAMU ---
-  final String nimPassword = "123"; // GANTI DENGAN 3 DIGIT TERAKHIR NIM KAMU!
+  final String nimPassword = "011"; // GANTI DENGAN 3 DIGIT TERAKHIR NIM KAMU!
 
   void togglePasswordVisibility() {
     isPasswordHidden.value = !isPasswordHidden.value;
