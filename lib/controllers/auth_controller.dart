@@ -9,10 +9,8 @@ class AuthController extends GetxController {
 
   var isPasswordHidden = true.obs;
 
-  // --- TENTUKAN USERNAME DAN PASSWORD HARDCODE DI SINI ---
-  final String hardcodeUsername = "Cendikia"; // Silakan ganti sesuai keinginan
-  final String hardcodePassword =
-      "011"; // Ganti dengan 3 digit terakhir NIM kamu
+  // --- HARDCODE PASSWORD DENGAN 3 DIGIT TERAKHIR NIM KAMU ---
+  final String nimPassword = "123"; // GANTI DENGAN 3 DIGIT TERAKHIR NIM KAMU!
 
   void togglePasswordVisibility() {
     isPasswordHidden.value = !isPasswordHidden.value;
@@ -22,6 +20,7 @@ class AuthController extends GetxController {
     String username = usernameController.text.trim();
     String password = passwordController.text.trim();
 
+    // 1. Validasi: Username dan password tidak boleh kosong (+4 poin)
     if (username.isEmpty || password.isEmpty) {
       NotificationService.showError(
         "Error",
@@ -30,17 +29,31 @@ class AuthController extends GetxController {
       return;
     }
 
-    // Validasi input mencocokkan dengan username dan password hardcode
-    if (username == hardcodeUsername && password == hardcodePassword) {
+    // 2. Validasi: Username minimal harus 5 karakter (+2 poin)
+    if (username.length < 5) {
+      NotificationService.showError(
+        "Error",
+        "Username minimal harus 5 karakter!",
+      );
+      return;
+    }
+
+    // 3. Validasi: Password harus 3 digit terakhir NIM (+2 poin)
+    if (password == nimPassword) {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('username', username);
 
+      // Notifikasi sukses login
+      NotificationService.showSuccess(
+        "Login Berhasil",
+        "Selamat datang kembali, $username! 💕",
+      );
+
       Get.offAllNamed('/main'); // Berhasil, arahkan ke Halaman Utama
     } else {
-      // Jika salah satu atau keduanya salah
       NotificationService.showError(
         "Login Gagal",
-        "Username atau Password salah!",
+        "Password harus 3 digit terakhir NIM!",
       );
     }
   }

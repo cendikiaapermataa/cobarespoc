@@ -8,50 +8,99 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gameCtrl = Get.find<GameController>();
     final mainCtrl = Get.find<MainController>();
+    final gameCtrl = Get.put(GameController());
 
     return Scaffold(
       appBar: AppBar(
-        title: Obx(() => Text("Hi, ${mainCtrl.username.value} 👋", style: const TextStyle(fontWeight: FontWeight.bold))),
+        title: Obx(() => Text("Halo, ${mainCtrl.username.value}! 👋")),
+        backgroundColor: Colors.pink.shade100,
         actions: [
           IconButton(
             icon: const Icon(Icons.shopping_cart),
-            onPressed: () => Get.toNamed('/cart'), // Navigasi ke Cart Page
-          )
+            onPressed: () => Get.toNamed('/cart'),
+          ),
         ],
       ),
       body: Obx(() {
+        // Animasi ketika data sedang loading (+5 poin)
         if (gameCtrl.isLoading.value) {
-          return const Center(child: CircularProgressIndicator(color: Colors.pinkAccent));
+          return const Center(
+            child: CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation<Color>(Colors.pink),
+            ),
+          );
         }
+
+        if (gameCtrl.gamesList.isEmpty) {
+          return const Center(child: Text("Tidak ada data game."));
+        }
+
+        // List card yang berisi highlight informasi dari API (+5 poin)
         return ListView.builder(
-          padding: const EdgeInsets.all(16),
           itemCount: gameCtrl.gamesList.length,
           itemBuilder: (context, index) {
-            var game = gameCtrl.gamesList[index];
+            final game = gameCtrl.gamesList[index];
             return Card(
-              elevation: 0,
-              margin: const EdgeInsets.only(bottom: 12),
-              color: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: Colors.pink.shade50, width: 1)),
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              elevation: 2,
               child: ListTile(
-                contentPadding: const EdgeInsets.all(8),
-                leading: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.network(game.backgroundImage, width: 60, height: 60, fit: BoxFit.cover),
+                contentPadding: const EdgeInsets.all(12),
+                title: Text(
+                  game.name,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
                 ),
-                title: Text(game.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16), maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text("Released: ${game.released}", style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
+                // --- PERBAIKAN SUBTITLE UNTUK MENAMPILKAN ID, RELEASED, RATING ---
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.star, color: Colors.amber, size: 18),
-                    const SizedBox(width: 4),
-                    Text("${game.rating}", style: const TextStyle(fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 4),
+                    Text(
+                      "ID: ${game.id}",
+                      style: TextStyle(
+                        color: Colors.grey.shade500,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      "Released: ${game.released}",
+                      style: TextStyle(
+                        color: Colors.grey.shade600,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        const Icon(Icons.star, color: Colors.amber, size: 16),
+                        const SizedBox(width: 4),
+                        Text(
+                          "Rating: ${game.rating}",
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
-                onTap: () => Get.toNamed('/detail', arguments: game), // Navigasi ke Detail
+                trailing: const Icon(
+                  Icons.arrow_forward_ios,
+                  size: 16,
+                  color: Colors.pink,
+                ),
+                onTap: () {
+                  // Navigasi ke Detail Page jika card ditekan (+5 poin)
+                  Get.toNamed('/detail', arguments: game);
+                },
               ),
             );
           },
